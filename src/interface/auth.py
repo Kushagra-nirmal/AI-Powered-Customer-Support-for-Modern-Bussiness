@@ -4,6 +4,7 @@ This module provides endpoints for user registration, login, session management,
 and token verification.
 """
 
+import asyncio
 import uuid
 from typing import List
 
@@ -176,8 +177,11 @@ async def register_user(request: Request, user_data: UserCreate):
         if await db_service.get_user_by_email(sanitized_email):
             raise HTTPException(status_code=400, detail="Email already registered")
 
+        # Hash password in worker threadpool to prevent asyncio event loop starvation
+        hashed_password = await asyncio.to_thread(User.hash_password, password)
+
         # Create user
-        user = await db_service.create_user(email=sanitized_email, password=User.hash_password(password))
+        user = await db_service.create_user(email=sanitized_email, password=hashed_password)
 
         # Create access token
         token = create_access_token(str(user.id))
@@ -208,9 +212,8 @@ async def login(
         HTTPException: If credentials are invalid
     """
     try:
-        # Sanitize inputs
+        # Sanitize inputs (do not HTML-escape password to preserve exact special characters)
         username = sanitize_string(username)
-        password = sanitize_string(password)
         grant_type = sanitize_string(grant_type)
 
         # Verify grant type
@@ -221,7 +224,16 @@ async def login(
             )
 
         user = await db_service.get_user_by_email(username)
-        if not user or not user.verify_password(password):
+        if not user:
+            raise HTTPException(
+                status_code=401,
+                detail="Incorrect email or password",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        # Non-blocking async password verification in threadpool
+        password_valid = await asyncio.to_thread(user.verify_password, password)
+        if not password_valid:
             raise HTTPException(
                 status_code=401,
                 detail="Incorrect email or password",

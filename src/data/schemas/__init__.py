@@ -6,6 +6,8 @@ from src.data.schemas.chat import (
     ChatResponse,
     Message,
     StreamResponse,
+    TranslationRequest,
+    TranslationResponse,
 )
 from src.data.schemas.graph import GraphState
 
@@ -15,5 +17,7 @@ __all__ = [
     "ChatResponse",
     "Message",
     "StreamResponse",
+    "TranslationRequest",
+    "TranslationResponse",
     "GraphState",
 ]

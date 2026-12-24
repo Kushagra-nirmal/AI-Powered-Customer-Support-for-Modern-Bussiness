@@ -27,37 +27,13 @@ if (-not (Test-Path $VenvPython)) {
     exit 1
 }
 
-# Check if PostgreSQL server is running
-$PgPort = 5433
-$PgData = Join-Path $ScriptDir "pgdata"
-$PgRunning = $false
-
-$PgCtl = "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe"
-if (Test-Path $PgCtl) {
-    $statusOut = & $PgCtl -D $PgData status 2>&1
-    if ($statusOut -match "server is running") {
-        $PgRunning = $true
-    }
+# Ensure PostgreSQL server is running
+$EnsurePg = Join-Path $ScriptDir "scripts\ensure_postgres.ps1"
+if (Test-Path $EnsurePg) {
+    & powershell.exe -ExecutionPolicy Bypass -File $EnsurePg
+} else {
+    Write-Host "Warning: scripts\ensure_postgres.ps1 not found." -ForegroundColor Yellow
 }
-
-if (-not $PgRunning) {
-    Write-Host "Starting local PostgreSQL instance on port $PgPort..." -ForegroundColor Yellow
-    if (Test-Path $PgData) {
-        $PidFile = Join-Path $PgData "postmaster.pid"
-        if (Test-Path $PidFile) {
-            try {
-                $OldPid = (Get-Content $PidFile -TotalCount 1).Trim()
-                if ($OldPid -and -not (Get-Process -Id [int]$OldPid -ErrorAction SilentlyContinue)) {
-                    Write-Host "Cleaning up stale postmaster.pid (PID $OldPid)..." -ForegroundColor Yellow
-                    Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
-                }
-            } catch {}
-        }
-        & $PgCtl -D $PgData -l "$PgData\server.log" -o "-p $PgPort" start
-        Start-Sleep -Seconds 2
-    }
-}
-Write-Host "PostgreSQL is reachable on port $PgPort." -ForegroundColor Green
 
 # Check if API server is already running on target port or conflicting with another service
 $TargetPort = [int]$Port

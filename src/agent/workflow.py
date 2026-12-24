@@ -1,6 +1,7 @@
 """This file contains the LangGraph Agent/workflow and interactions with the LLM."""
 
 import asyncio
+import sys
 from typing import (
     AsyncGenerator,
     Optional,
@@ -14,6 +15,7 @@ from langchain_core.messages import (
     convert_to_openai_messages,
 )
 from langfuse.langchain import CallbackHandler
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.graph import (
     END,
@@ -103,13 +105,27 @@ class LangGraphAgent:
             )
         return self.memory
 
-    async def _get_connection_pool(self) -> AsyncConnectionPool:
+    async def _get_connection_pool(self) -> Optional[AsyncConnectionPool]:
         """Get a PostgreSQL connection pool using environment-specific settings.
 
         Returns:
-            AsyncConnectionPool: A connection pool for PostgreSQL database.
+            Optional[AsyncConnectionPool]: A connection pool for PostgreSQL database, or None if unavailable.
         """
         if self._connection_pool is None:
+            # On Windows, psycopg async requires a Selector event loop (ProactorEventLoop will fail)
+            if sys.platform == "win32":
+                try:
+                    current_loop = asyncio.get_running_loop()
+                    if "Proactor" in type(current_loop).__name__:
+                        logger.warning(
+                            "incompatible_event_loop_for_async_postgres",
+                            loop_type=type(current_loop).__name__,
+                            hint="Psycopg async connection pool requires SelectorEventLoop on Windows. Falling back to in-memory checkpointer.",
+                        )
+                        return None
+                except Exception:
+                    pass
+
             try:
                 # Configure pool size safely under PostgreSQL server max_connections
                 max_size = min(settings.POSTGRES_POOL_SIZE, 20)
@@ -123,22 +139,36 @@ class LangGraphAgent:
                 self._connection_pool = AsyncConnectionPool(
                     connection_url,
                     open=False,
+                    min_size=1,
                     max_size=max_size,
+                    timeout=5.0,  # Fail fast after 5s instead of blocking for 30s
                     kwargs={
                         "autocommit": True,
-                        "connect_timeout": 5,
+                        "connect_timeout": 3,
                         "prepare_threshold": None,
                     },
                 )
-                await self._connection_pool.open()
+                await asyncio.wait_for(self._connection_pool.open(), timeout=5.0)
+
+                # Actively verify the connection is alive and ready
+                async with self._connection_pool.connection(timeout=2.0) as test_conn:
+                    await test_conn.execute("SELECT 1")
+
                 logger.info("connection_pool_created", max_size=max_size, environment=settings.ENVIRONMENT.value)
             except Exception as e:
-                logger.error("connection_pool_creation_failed", error=str(e), environment=settings.ENVIRONMENT.value)
-                # In production, we might want to degrade gracefully
-                if settings.ENVIRONMENT == Environment.PRODUCTION:
-                    logger.warning("continuing_without_connection_pool", environment=settings.ENVIRONMENT.value)
-                    return None
-                raise e
+                logger.warning(
+                    "connection_pool_creation_failed",
+                    error=str(e),
+                    hint="Falling back to in-memory checkpointer for uninterrupted operation.",
+                    environment=settings.ENVIRONMENT.value,
+                )
+                if self._connection_pool:
+                    try:
+                        await self._connection_pool.close()
+                    except Exception:
+                        pass
+                self._connection_pool = None
+                return None
         return self._connection_pool
 
     async def _get_relevant_memory(self, user_id: str, query: str) -> str:
@@ -254,50 +284,72 @@ class LangGraphAgent:
             )
         return Command(update={"messages": outputs}, goto="chat")
 
-    async def create_graph(self) -> Optional[CompiledStateGraph]:
+    async def create_graph(self, force_memory: bool = False) -> CompiledStateGraph:
         """Create and configure the LangGraph workflow.
 
+        Uses PostgreSQL checkpointing when available; falls back gracefully
+        to in-memory checkpointing (MemorySaver) so user requests never hang or fail.
+
+        Args:
+            force_memory (bool): If True, forces use of in-memory checkpointer.
+
         Returns:
-            Optional[CompiledStateGraph]: The configured LangGraph instance or None if init fails
+            CompiledStateGraph: The configured LangGraph instance.
         """
-        if self._graph is None:
-            try:
-                graph_builder = StateGraph(GraphState)
-                graph_builder.add_node("chat", self._chat, ends=["tool_call", END])
-                graph_builder.add_node("tool_call", self._tool_call, ends=["chat"])
-                graph_builder.set_entry_point("chat")
-                graph_builder.set_finish_point("chat")
+        if self._graph is not None and not force_memory:
+            return self._graph
 
-                # Get connection pool (may be None in production if DB unavailable)
-                connection_pool = await self._get_connection_pool()
-                if connection_pool:
-                    checkpointer = AsyncPostgresSaver(connection_pool)
-                    await checkpointer.setup()
-                else:
-                    # In production, proceed without checkpointer if needed
+        try:
+            graph_builder = StateGraph(GraphState)
+            graph_builder.add_node("chat", self._chat, ends=["tool_call", END])
+            graph_builder.add_node("tool_call", self._tool_call, ends=["chat"])
+            graph_builder.set_entry_point("chat")
+            graph_builder.set_finish_point("chat")
+
+            checkpointer = None
+            if not force_memory:
+                try:
+                    connection_pool = await self._get_connection_pool()
+                    if connection_pool:
+                        pg_checkpointer = AsyncPostgresSaver(connection_pool)
+                        await asyncio.wait_for(pg_checkpointer.setup(), timeout=3.0)
+                        checkpointer = pg_checkpointer
+                        logger.info("postgres_checkpointer_initialized", environment=settings.ENVIRONMENT.value)
+                except Exception as cp_err:
+                    logger.warning(
+                        "postgres_checkpointer_setup_failed",
+                        error=str(cp_err),
+                        hint="Falling back to MemorySaver checkpointer for zero-downtime chat processing.",
+                    )
                     checkpointer = None
-                    if settings.ENVIRONMENT != Environment.PRODUCTION:
-                        raise Exception("Connection pool initialization failed")
 
-                self._graph = graph_builder.compile(
-                    checkpointer=checkpointer, name=f"{settings.PROJECT_NAME} Agent ({settings.ENVIRONMENT.value})"
-                )
+            if checkpointer is None:
+                checkpointer = MemorySaver()
+                logger.info("using_memory_saver_checkpointer", environment=settings.ENVIRONMENT.value)
 
-                logger.info(
-                    "graph_created",
-                    graph_name=f"{settings.PROJECT_NAME} Agent",
-                    environment=settings.ENVIRONMENT.value,
-                    has_checkpointer=checkpointer is not None,
-                )
-            except Exception as e:
-                logger.error("graph_creation_failed", error=str(e), environment=settings.ENVIRONMENT.value)
-                # In production, we don't want to crash the app
-                if settings.ENVIRONMENT == Environment.PRODUCTION:
-                    logger.warning("continuing_without_graph")
-                    return None
-                raise e
+            self._graph = graph_builder.compile(
+                checkpointer=checkpointer, name=f"{settings.PROJECT_NAME} Agent ({settings.ENVIRONMENT.value})"
+            )
 
-        return self._graph
+            logger.info(
+                "graph_created",
+                graph_name=f"{settings.PROJECT_NAME} Agent",
+                environment=settings.ENVIRONMENT.value,
+                checkpointer_type=type(checkpointer).__name__,
+            )
+            return self._graph
+        except Exception as e:
+            logger.error("graph_creation_failed", error=str(e), environment=settings.ENVIRONMENT.value)
+            # Guarantee a working graph with MemorySaver even on total failure
+            graph_builder = StateGraph(GraphState)
+            graph_builder.add_node("chat", self._chat, ends=["tool_call", END])
+            graph_builder.add_node("tool_call", self._tool_call, ends=["chat"])
+            graph_builder.set_entry_point("chat")
+            graph_builder.set_finish_point("chat")
+            self._graph = graph_builder.compile(
+                checkpointer=MemorySaver(), name=f"{settings.PROJECT_NAME} Agent Fallback"
+            )
+            return self._graph
 
     async def get_response(
         self,
@@ -346,16 +398,31 @@ class LangGraphAgent:
                 input={"messages": dump_messages(messages), "long_term_memory": relevant_memory},
                 config=config,
             )
-            # Run memory update in background without blocking the response
-            if settings.ENABLE_LONG_TERM_MEMORY:
-                asyncio.create_task(
-                    self._update_long_term_memory(
-                        user_id, convert_to_openai_messages(response["messages"]), config["metadata"]
-                    )
+        except Exception as inv_err:
+            err_str = str(inv_err).lower()
+            if any(term in err_str for term in ["connection", "pool", "timeout", "recovery", "checkpointer"]):
+                logger.warning(
+                    "chat_connection_failed_recovering_with_memory",
+                    error=str(inv_err),
+                    session_id=session_id,
                 )
-            return self.__process_messages(response["messages"])
-        except Exception as e:
-            logger.error(f"Error getting response: {str(e)}", exc_info=True)
+                self._graph = await self.create_graph(force_memory=True)
+                response = await self._graph.ainvoke(
+                    input={"messages": dump_messages(messages), "long_term_memory": relevant_memory},
+                    config=config,
+                )
+            else:
+                logger.error(f"Error getting response: {str(inv_err)}", exc_info=True)
+                raise inv_err
+
+        # Run memory update in background without blocking the response
+        if settings.ENABLE_LONG_TERM_MEMORY:
+            asyncio.create_task(
+                self._update_long_term_memory(
+                    user_id, convert_to_openai_messages(response["messages"]), config["metadata"]
+                )
+            )
+        return self.__process_messages(response["messages"])
 
     async def get_stream_response(
         self, messages: list[Message], session_id: str, user_id: Optional[str] = None
@@ -402,8 +469,9 @@ class LangGraphAgent:
                 await self._get_relevant_memory(user_id, messages[-1].content)
             ) or relevant_memory
 
+        active_graph = self._graph
         try:
-            async for token, _ in self._graph.astream(
+            async for token, _ in active_graph.astream(
                 {"messages": dump_messages(messages), "long_term_memory": relevant_memory},
                 config,
                 stream_mode="messages",
@@ -412,11 +480,10 @@ class LangGraphAgent:
                     yield token.content
                 except Exception as token_error:
                     logger.error("Error processing token", error=str(token_error), session_id=session_id)
-                    # Continue with next token even if current one fails
                     continue
 
             # After streaming completes, get final state and update memory in background
-            state: StateSnapshot = await sync_to_async(self._graph.get_state)(config=config)
+            state: StateSnapshot = await sync_to_async(active_graph.get_state)(config=config)
             if state.values and "messages" in state.values:
                 asyncio.create_task(
                     self._update_long_term_memory(
@@ -424,8 +491,27 @@ class LangGraphAgent:
                     )
                 )
         except Exception as stream_error:
-            logger.error("Error in stream processing", error=str(stream_error), session_id=session_id)
-            raise stream_error
+            err_str = str(stream_error).lower()
+            if any(term in err_str for term in ["connection", "pool", "timeout", "recovery", "checkpointer"]):
+                logger.warning(
+                    "stream_connection_failed_recovering_with_memory",
+                    error=str(stream_error),
+                    session_id=session_id,
+                )
+                self._graph = await self.create_graph(force_memory=True)
+                active_graph = self._graph
+                async for token, _ in active_graph.astream(
+                    {"messages": dump_messages(messages), "long_term_memory": relevant_memory},
+                    config,
+                    stream_mode="messages",
+                ):
+                    try:
+                        yield token.content
+                    except Exception:
+                        continue
+            else:
+                logger.error("Error in stream processing", error=str(stream_error), session_id=session_id)
+                raise stream_error
 
     async def get_chat_history(self, session_id: str) -> list[Message]:
         """Get the chat history for a given thread ID.
@@ -439,10 +525,14 @@ class LangGraphAgent:
         if self._graph is None:
             self._graph = await self.create_graph()
 
-        state: StateSnapshot = await sync_to_async(self._graph.get_state)(
-            config={"configurable": {"thread_id": session_id}}
-        )
-        return self.__process_messages(state.values["messages"]) if state.values else []
+        try:
+            state: StateSnapshot = await sync_to_async(self._graph.get_state)(
+                config={"configurable": {"thread_id": session_id}}
+            )
+            return self.__process_messages(state.values["messages"]) if state.values else []
+        except Exception as e:
+            logger.warning("get_chat_history_state_failed", error=str(e), session_id=session_id)
+            return []
 
     def __process_messages(self, messages: list[BaseMessage]) -> list[Message]:
         openai_style_messages = convert_to_openai_messages(messages)

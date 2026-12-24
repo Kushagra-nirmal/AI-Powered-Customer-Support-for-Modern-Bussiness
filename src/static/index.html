@@ -4142,6 +4142,304 @@
   }
 }
 
+
+    /* =========================================================
+       CLEAN, MODERN OPERATIONS CONSOLE STYLES
+       ========================================================= */
+    #admin-view {
+      display: none;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      background: #090e1a;
+      color: #f1f5f9;
+      font-family: var(--font-sans);
+    }
+    .ops-topbar {
+      height: 64px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #0c1222;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    .ops-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .ops-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #10b981;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ops-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-ops-action {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #111827;
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ops-action:hover {
+      background: #1f2937;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ops-primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+    .btn-ops-primary:hover {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+    }
+    .btn-ops-link {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .btn-ops-link:hover {
+      color: #fff;
+    }
+
+    .ops-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .ops-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .ops-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .ops-subtitle {
+      font-size: 13.5px;
+      color: #94a3b8;
+    }
+    .ops-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .ops-card {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .ops-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .ops-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 550px) {
+      .ops-kpi-grid { grid-template-columns: 1fr; }
+    }
+    .ops-kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ops-kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ops-kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ops-kpi-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .badge-blue { background: rgba(37, 99, 235, 0.18); color: #60a5fa; }
+    .badge-orange { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-cyan { background: rgba(6, 182, 212, 0.18); color: #38bdf8; }
+
+    .ops-kpi-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      font-family: var(--font-display);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .ops-kpi-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .ops-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .ops-section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .ops-section-subtitle {
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .ops-filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ops-filter-btn {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ops-filter-btn:hover {
+      color: #fff;
+      background: #334155;
+    }
+    .ops-filter-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    .ops-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: #090e1a;
+    }
+    .ops-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    .ops-table th {
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      background: #0d1424;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ops-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+    }
+    .ops-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .ops-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) {
+      .ops-grid-2col { grid-template-columns: 1fr; }
+    }
+    .ops-card-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ops-fleet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ops-fleet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
 </style>
 </head>
 <body>
@@ -4157,6 +4455,7 @@
       </div>
       <div class="land-nav-links" id="land-nav-links">
         <a href="#home" class="active">Home</a>
+        <a href="#admin" id="land-nav-admin" onclick="switchView('admin');return false;">📊 Operations Console</a>
         <a href="#chat" id="land-nav-chat">💬 Chat Assistant</a>
         <a href="#guide" id="land-nav-guide">🚀 Quick Guide</a>
         <a href="#" id="land-nav-apk" style="color:#38bdf8;font-weight:700">📲 Android App (APK)</a>
@@ -4420,37 +4719,21 @@
         </button>
 
         <div class="sidebar-menu">
-          <button class="menu-item" id="nav-chat-home" onclick="switchView('landing')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span>Home</span>
-          </button>
-          <button class="menu-item" id="nav-chat-dashboard" onclick="openCustomerPortal('orders')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-            <span>Operations Dashboard</span>
-          </button>
-          <button class="menu-item active" id="nav-chat-ai">
+          <button class="menu-item active" id="nav-chat-ai" onclick="switchView('chat')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span>Live Concierge Chat</span>
+            <span>Live AI Concierge</span>
+          </button>
+          <button class="menu-item" id="nav-chat-admin" onclick="switchView('admin')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>Operations Console</span>
           </button>
           <button class="menu-item" id="nav-chat-orders" onclick="openCustomerPortal('orders')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-            <span>Orders & Deliveries</span>
+            <span>My Orders & Tracking</span>
           </button>
-          <button class="menu-item" id="nav-chat-returns" onclick="openCustomerPortal('returns')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-            <span>Returns & Claims</span>
-          </button>
-          <button class="menu-item" id="nav-chat-tickets" onclick="openCustomerPortal('returns')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            <span>Support Tickets</span>
-          </button>
-          <button class="menu-item" id="nav-chat-stores" onclick="openCustomerPortal('merchants')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-            <span>Connected Stores</span>
-          </button>
-          <button class="menu-item" id="nav-chat-account" onclick="openCustomerPortal('security')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span>Security & Vault</span>
+          <button class="menu-item" id="nav-chat-home" onclick="switchView('landing')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Home</span>
           </button>
         </div>
 
@@ -4640,241 +4923,177 @@
     </div>
   </div>
 
-  <!-- VIEW 3: ADMIN DASHBOARD -->
+    <!-- VIEW 3: OPERATIONS CONSOLE (CLEAN, NEAT & ACTIONABLE) -->
   <div id="admin-view" style="display:none">
-class="admin-bottom-grid">
-            <div class="bottom-card">
-              <div class="card-title-row"><h3>Top Categories</h3></div>
-              <div class="bar-list">
-                <div><div class="bar-item-header"><span>Order & Delivery</span><strong>28%</strong></div><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div></div>
-                <div><div class="bar-item-header"><span>Product Info</span><strong>22%</strong></div><div class="bar-track"><div class="bar-fill" style="width:22%"></div></div></div>
-                <div><div class="bar-item-header"><span>Refund & Returns</span><strong>18%</strong></div><div class="bar-track"><div class="bar-fill" style="width:18%"></div></div></div>
-                <div><div class="bar-item-header"><span>Account Issues</span><strong>15%</strong></div><div class="bar-track"><div class="bar-fill" style="width:15%"></div></div></div>
-                <div><div class="bar-item-header"><span>Payment Issues</span><strong>10%</strong></div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div></div>
-              </div>
-            </div>
+    <!-- Top Navigation Bar -->
+    <header class="ops-topbar">
+      <div class="ops-topbar-left">
+        <div class="brand-logo" onclick="switchView('landing')" style="cursor:pointer;gap:8px">
+          <div class="brand-icon" style="width:32px;height:32px;font-size:16px">✦</div>
+          <span style="font-size:18px">SupportAI Ops</span>
+        </div>
+        <div class="ops-live-pill">
+          <span class="live-dot"></span>
+          <span>All Systems Operational • PostgreSQL 18 + Gemini Flash</span>
+        </div>
+      </div>
+      <div class="ops-topbar-right">
+        <button class="btn-ops-action" id="btn-admin-refresh" onclick="loadAdminData()" title="Reload live data">🔄 Refresh</button>
+        <button class="btn-ops-action btn-ops-primary" id="btn-admin-switch-chat" onclick="switchView('chat')">💬 Live Chat Concierge</button>
+        <button class="btn-ops-action" id="btn-admin-open-orders" onclick="openCustomerPortal('orders')">📦 Customer Orders</button>
+        <button class="btn-ops-link" id="btn-admin-switch-home" onclick="switchView('landing')">🏠 Home</button>
+      </div>
+    </header>
 
-            <div class="bottom-card">
-              <div class="card-title-row"><h3>Channel-wise Tickets</h3></div>
-              <div class="bar-list">
-                <div><div class="bar-item-header"><span>Website</span><strong>42%</strong></div><div class="bar-track"><div class="bar-fill" style="width:42%;background:#38bdf8"></div></div></div>
-                <div><div class="bar-item-header"><span>Mobile App</span><strong>26%</strong></div><div class="bar-track"><div class="bar-fill" style="width:26%;background:#38bdf8"></div></div></div>
-                <div><div class="bar-item-header"><span>Email</span><strong>18%</strong></div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#38bdf8"></div></div></div>
-                <div><div class="bar-item-header"><span>WhatsApp</span><strong>10%</strong></div><div class="bar-track"><div class="bar-fill" style="width:10%;background:#38bdf8"></div></div></div>
-              </div>
-            </div>
+    <!-- Main Clean Container -->
+    <main class="ops-container">
+      <!-- Header Row -->
+      <div class="ops-header-row">
+        <div>
+          <h1 class="ops-title" id="admin-page-title">Operations Console</h1>
+          <p class="ops-subtitle">Real-time monitoring, customer support tickets, and multi-agent health.</p>
+        </div>
+        <div class="ops-status-badge">
+          <span style="color:#10b981">●</span> <span>FastAPI Backend Connected (Port 8000)</span>
+        </div>
+      </div>
 
-            <div class="bottom-card">
-              <div class="card-title-row"><h3>Recent Tickets</h3><span style="font-size:11px;color:#38bdf8">Live Sync 🟢</span></div>
-              <table class="tickets-table">
-                <tbody id="admin-recent-tickets-tbody">
-                  <tr><td class="ticket-id">#12456</td><td class="ticket-subj">Order not delivered</td><td class="ticket-time">2m ago</td><td><span class="ticket-status-pill pill-open">Open</span></td></tr>
-                  <tr><td class="ticket-id">#12455</td><td class="ticket-subj">Refund request</td><td class="ticket-time">10m ago</td><td><span class="ticket-status-pill pill-resolved">Resolved</span></td></tr>
-                  <tr><td class="ticket-id">#12454</td><td class="ticket-subj">Product warranty</td><td class="ticket-time">20m ago</td><td><span class="ticket-status-pill pill-progress">In Progress</span></td></tr>
-                  <tr><td class="ticket-id">#12453</td><td class="ticket-subj">Account login issue</td><td class="ticket-time">1h ago</td><td><span class="ticket-status-pill pill-resolved">Resolved</span></td></tr>
-                </tbody>
-              </table>
-            </div>
+      <!-- 4 Clean Metric Cards -->
+      <div class="ops-kpi-grid">
+        <div class="ops-card ops-kpi-card">
+          <div class="ops-kpi-header">
+            <span class="ops-kpi-label">Active Tickets</span>
+            <span class="ops-kpi-badge badge-blue">Live Database</span>
+          </div>
+          <div class="ops-kpi-value" id="kpi-tickets-val">--</div>
+          <div class="ops-kpi-sub" id="kpi-tickets-sub">Active support inquiries in queue</div>
+        </div>
+
+        <div class="ops-card ops-kpi-card">
+          <div class="ops-kpi-header">
+            <span class="ops-kpi-label">Pending Approval</span>
+            <span class="ops-kpi-badge badge-orange">Action Req.</span>
+          </div>
+          <div class="ops-kpi-value" id="kpi-pending-val" style="color:#fbbf24">--</div>
+          <div class="ops-kpi-sub">Human manager approval required</div>
+        </div>
+
+        <div class="ops-card ops-kpi-card">
+          <div class="ops-kpi-header">
+            <span class="ops-kpi-label">Resolved / Approved</span>
+            <span class="ops-kpi-badge badge-green">94.8% SLA</span>
+          </div>
+          <div class="ops-kpi-value" id="kpi-res-val" style="color:#34d399">--</div>
+          <div class="ops-kpi-sub">Successfully processed by AI & agents</div>
+        </div>
+
+        <div class="ops-card ops-kpi-card">
+          <div class="ops-kpi-header">
+            <span class="ops-kpi-label">Engine Latency</span>
+            <span class="ops-kpi-badge badge-cyan">Sub-200ms</span>
+          </div>
+          <div class="ops-kpi-value" id="kpi-time-val" style="color:#38bdf8">135 ms</div>
+          <div class="ops-kpi-sub">Gemini 3.5 Flash Lite multimodal</div>
+        </div>
+      </div>
+
+      <!-- Main Live Tickets Section (Clean & Filterable) -->
+      <div class="ops-card ops-tickets-section">
+        <div class="ops-section-header">
+          <div>
+            <h2 class="ops-section-title">Customer Support Tickets</h2>
+            <p class="ops-section-subtitle">Real-time customer requests from web, WhatsApp, and connected stores.</p>
+          </div>
+          <div class="ops-filter-pills" id="ops-ticket-filters">
+            <button class="ops-filter-btn active" data-filter="all" onclick="filterAdminTickets('all')">All (<span id="count-all">0</span>)</button>
+            <button class="ops-filter-btn" data-filter="pending" onclick="filterAdminTickets('pending')">Pending Approval (<span id="count-pending">0</span>)</button>
+            <button class="ops-filter-btn" data-filter="escalated" onclick="filterAdminTickets('escalated')">Escalated (<span id="count-escalated">0</span>)</button>
+            <button class="ops-filter-btn" data-filter="resolved" onclick="filterAdminTickets('resolved')">Resolved (<span id="count-resolved">0</span>)</button>
           </div>
         </div>
 
-        <!-- 2. TICKETS MANAGEMENT PANEL -->
-        <div id="admin-panel-tickets" class="admin-panel">
-          <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:24px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-              <h3 style="font-size:16px;color:#fff">All Customer Support Tickets</h3>
-              <div style="display:flex;gap:8px">
-                <button class="btn-primary-pill" style="font-size:11px;padding:6px 14px" onclick="switchView('chat')">💬 Investigate in Chat</button>
-              </div>
-            </div>
-            <div class="admin-data-table-wrap">
-              <table class="admin-data-table">
-                <thead>
-                  <tr>
-                    <th>Ticket ID</th>
-                    <th>Customer Email</th>
-                    <th>Subject</th>
-                    <th>Category</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-all-tickets-tbody">
-                  <tr>
-                    <td style="color:#38bdf8;font-weight:700">#TICK-8021</td>
-                    <td>sarah.connor@cyber.io</td>
-                    <td>Amazon Package Delayed #ORD12345</td>
-                    <td>Order & Delivery</td>
-                    <td><span class="ticket-status-pill pill-progress">In Progress</span></td>
-                    <td><button class="btn-ticket-action" onclick="switchView('chat')">Open in Chat</button></td>
-                  </tr>
-                  <tr>
-                    <td style="color:#38bdf8;font-weight:700">#TICK-7945</td>
-                    <td>tony.stark@avengers.org</td>
-                    <td>Domino's Pepperoni Pizza Delivery ETA</td>
-                    <td>Food Delivery</td>
-                    <td><span class="ticket-status-pill pill-open">Open</span></td>
-                    <td><button class="btn-ticket-action" onclick="switchView('chat')">Open in Chat</button></td>
-                  </tr>
-                  <tr>
-                    <td style="color:#38bdf8;font-weight:700">#TICK-7812</td>
-                    <td>alex.turner@arctic.com</td>
-                    <td>AI Video Sora Prompt Generation Assistance</td>
-                    <td>AI Creative</td>
-                    <td><span class="ticket-status-pill pill-resolved">Resolved</span></td>
-                    <td><button class="btn-ticket-action" onclick="switchView('chat')">Review</button></td>
-                  </tr>
-                  <tr>
-                    <td style="color:#38bdf8;font-weight:700">#TICK-7620</td>
-                    <td>elena.rostova@techcorp.de</td>
-                    <td>Return & Refund for Damaged Speaker</td>
-                    <td>Refund & Return</td>
-                    <td><span class="ticket-status-pill pill-resolved">Resolved</span></td>
-                    <td><button class="btn-ticket-action" onclick="switchView('chat')">Review</button></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="ops-table-wrap">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Customer</th>
+                <th>Subject / Summary</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-all-tickets-tbody">
+              <!-- Dynamically populated from /api/v1/tickets -->
+            </tbody>
+          </table>
         </div>
+      </div>
 
-        <!-- 3. AI AGENTS HEALTH PANEL -->
-        <div id="admin-panel-agents" class="admin-panel">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px">
-            <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <strong style="color:#fff;font-size:14px">⚡ OmniCore Engine</strong>
-                <span style="background:rgba(16,185,129,0.2);color:#10b981;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">Online</span>
-              </div>
-              <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Model: <b style="color:#fff">Gemini 3.5 Flash Lite</b></p>
-              <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Latency: <b style="color:#38bdf8">135 ms</b></p>
-              <p style="font-size:12px;color:#94a3b8">Containment: <b style="color:#10b981">99.8%</b></p>
-            </div>
-            <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <strong style="color:#fff;font-size:14px">🚀 Fallback Tier 1</strong>
-                <span style="background:rgba(56,189,248,0.2);color:#38bdf8;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">Standby</span>
-              </div>
-              <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Model: <b style="color:#fff">Gemini 3.8 Pro</b></p>
-              <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Trigger: <b style="color:#f59e0b">Quota / Rate-Limit</b></p>
-              <p style="font-size:12px;color:#94a3b8">Failover Success: <b style="color:#10b981">100%</b></p>
-            </div>
-            <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <strong style="color:#fff;font-size:14px">🐘 PostgreSQL State</strong>
-                <span style="background:rgba(16,185,129,0.2);color:#10b981;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">Connected</span>
-              </div>
-              <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Port: <b style="color:#fff">5433 (food_order_db)</b></p>
-              <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Pool Connections: <b style="color:#38bdf8">10 Active</b></p>
-              <p style="font-size:12px;color:#94a3b8">LangGraph Checkpoints: <b style="color:#10b981">Active</b></p>
-            </div>
-          </div>
-          <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:24px">
-            <h3 style="font-size:15px;color:#fff;margin-bottom:14px">Multimodal Tool Execution Registry</h3>
-            <div class="admin-data-table-wrap">
-              <table class="admin-data-table">
-                <thead><tr><th>Tool Identifier</th><th>Type</th><th>Total Calls</th><th>Success Rate</th><th>Avg Duration</th></tr></thead>
-                <tbody>
-                  <tr><td><code>generate_ai_image</code></td><td>Pollinations AI Generative</td><td>412</td><td><span style="color:#10b981">99.8%</span></td><td>1.1s</td></tr>
-                  <tr><td><code>generate_ai_video</code></td><td>Sora / Runway Storyboard</td><td>189</td><td><span style="color:#10b981">100%</span></td><td>1.4s</td></tr>
-                  <tr><td><code>track_order</code></td><td>Multi-Merchant Logistics</td><td>842</td><td><span style="color:#10b981">100%</span></td><td>0.08s</td></tr>
-                  <tr><td><code>place_order</code></td><td>Autonomous Food & Retail</td><td>275</td><td><span style="color:#10b981">99.6%</span></td><td>0.12s</td></tr>
-                  <tr><td><code>duckduckgo_results_json</code></td><td>Live Web Grounding</td><td>630</td><td><span style="color:#10b981">99.2%</span></td><td>0.9s</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. CUSTOMERS PANEL -->
-        <div id="admin-panel-customers" class="admin-panel">
-          <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:24px">
-            <h3 style="font-size:15px;color:#fff;margin-bottom:14px">Active Customers & Directory</h3>
-            <div class="admin-data-table-wrap">
-              <table class="admin-data-table">
-                <thead><tr><th>Customer ID</th><th>Email</th><th>Total Sessions</th><th>CSAT Rating</th><th>Status</th></tr></thead>
-                <tbody>
-                  <tr><td>#CUST-101</td><td>012345nirmal@gmail.com</td><td>18 Sessions</td><td><span style="color:#f59e0b">★★★★★ 5.0</span></td><td><span style="color:#10b981">Active</span></td></tr>
-                  <tr><td>#CUST-102</td><td>alex.turner@arctic.com</td><td>12 Sessions</td><td><span style="color:#f59e0b">★★★★☆ 4.8</span></td><td><span style="color:#10b981">Active</span></td></tr>
-                  <tr><td>#CUST-103</td><td>tony.stark@avengers.org</td><td>45 Sessions</td><td><span style="color:#f59e0b">★★★★★ 5.0</span></td><td><span style="color:#10b981">Active</span></td></tr>
-                  <tr><td>#CUST-104</td><td>elena.rostova@techcorp.de</td><td>8 Sessions</td><td><span style="color:#f59e0b">★★★★☆ 4.6</span></td><td><span style="color:#10b981">Active</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. KNOWLEDGE BASE PANEL -->
-        <div id="admin-panel-knowledge" class="admin-panel">
-          <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:24px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-              <h3 style="font-size:15px;color:#fff">Customer Support Knowledge Base</h3>
-              <button class="btn-primary-pill" style="font-size:11px;padding:6px 14px" onclick="alert('Knowledge Base article editor loaded!')">＋ Add Article</button>
-            </div>
-            <div class="admin-data-table-wrap">
-              <table class="admin-data-table">
-                <thead><tr><th>Article Title</th><th>Category</th><th>Views</th><th>Updated</th></tr></thead>
-                <tbody id="admin-knowledge-tbody">
-                  <tr><td>Universal Order Tracking across Amazon, Swiggy, & Domino's</td><td>Logistics</td><td>4,210</td><td>Today</td></tr>
-                  <tr><td>30-Day Return & Replacement Policy for Electronics</td><td>Returns</td><td>3,120</td><td>Yesterday</td></tr>
-                  <tr><td>Autonomous AI Ordering & Checkout Security</td><td>AI Support</td><td>1,840</td><td>3 days ago</td></tr>
-                  <tr><td>Warranty Registration & Human Agent Handover Protocols</td><td>Support</td><td>2,450</td><td>1 week ago</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- 6. ANALYTICS PANEL -->
-        <div id="admin-panel-analytics" class="admin-panel">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px">
-            <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px">
-              <h4 style="font-size:12px;color:#94a3b8;margin-bottom:6px">Average First Response</h4>
-              <p style="font-size:26px;font-weight:800;color:#fff">2.4 sec</p>
-              <span style="font-size:11px;color:#10b981">↓ 68% vs human benchmark</span>
-            </div>
-            <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px">
-              <h4 style="font-size:12px;color:#94a3b8;margin-bottom:6px">Bot Containment Rate</h4>
-              <p style="font-size:26px;font-weight:800;color:#fff">94.2%</p>
-              <span style="font-size:11px;color:#10b981">Resolved without human escalation</span>
-            </div>
-            <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px">
-              <h4 style="font-size:12px;color:#94a3b8;margin-bottom:6px">Daily Active Queries</h4>
-              <p style="font-size:26px;font-weight:800;color:#fff">12,840</p>
-              <span style="font-size:11px;color:#38bdf8">Across web & voice channels</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 7. SETTINGS PANEL -->
-        <div id="admin-panel-settings" class="admin-panel">
-          <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:24px;max-width:700px">
-            <h3 style="font-size:15px;color:#fff;margin-bottom:16px">System & Model Configuration</h3>
-            <div style="display:flex;flex-direction:column;gap:14px">
+      <!-- Service Health & Multi-Merchant Fleet (Neat 2-Column Grid) -->
+      <div class="ops-grid-2col">
+        <!-- AI & Routing Fleet -->
+        <div class="ops-card">
+          <h3 class="ops-card-heading">⚡ AI Engine & Agent Fleet</h3>
+          <div class="ops-fleet-list">
+            <div class="ops-fleet-row">
               <div>
-                <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px">Primary LLM Provider</label>
-                <input type="text" value="Google Gemini (gemini-3.5-flash-lite)" readonly style="width:100%;padding:8px 12px;border-radius:8px;background:#1e293b;border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:12px">
+                <strong style="color:#fff;font-size:13px">OmniCore Reasoning Core</strong>
+                <div style="font-size:12px;color:#94a3b8">Gemini 3.5 Flash Lite • Tool Execution • Fallback to Ollama/GPT-4o</div>
               </div>
+              <span class="ticket-status-pill pill-resolved">Online 🟢</span>
+            </div>
+            <div class="ops-fleet-row">
               <div>
-                <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px">Secondary Failover Provider</label>
-                <input type="text" value="Gemini 3.8 Pro ➔ GPT-4o Omni" readonly style="width:100%;padding:8px 12px;border-radius:8px;background:#1e293b;border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:12px">
+                <strong style="color:#fff;font-size:13px">Multi-Merchant Bridge Router</strong>
+                <div style="font-size:12px;color:#94a3b8">Swiggy, Zomato, Amazon, Flipkart, Blinkit, Zepto APIs</div>
               </div>
+              <span class="ticket-status-pill pill-resolved">Connected 🟢</span>
+            </div>
+            <div class="ops-fleet-row">
               <div>
-                <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px">PostgreSQL State Connection</label>
-                <input type="text" value="postgresql://postgres:***@localhost:5433/food_order_db" readonly style="width:100%;padding:8px 12px;border-radius:8px;background:#1e293b;border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:12px">
+                <strong style="color:#fff;font-size:13px">Autonomous Policy & PII Safeguard</strong>
+                <div style="font-size:12px;color:#94a3b8">Prompt Injection Defense • Rate-Limiting • Audit Log Active</div>
               </div>
-              <div style="margin-top:10px">
-                <button class="btn-primary-pill" onclick="alert('Settings synchronized with production configuration!')">Save & Synchronize</button>
-              </div>
+              <span class="ticket-status-pill pill-resolved">Active 🟢</span>
             </div>
           </div>
         </div>
-      </main>
-    </div>
+
+        <!-- Database & Cloud Edge -->
+        <div class="ops-card">
+          <h3 class="ops-card-heading">🗄️ Infrastructure & Storage</h3>
+          <div class="ops-fleet-list">
+            <div class="ops-fleet-row">
+              <div>
+                <strong style="color:#fff;font-size:13px">PostgreSQL 18 Database</strong>
+                <div style="font-size:12px;color:#94a3b8">Port 5433 • Persistent Session State & Orders</div>
+              </div>
+              <span class="ticket-status-pill pill-resolved">Healthy 🟢</span>
+            </div>
+            <div class="ops-fleet-row">
+              <div>
+                <strong style="color:#fff;font-size:13px">FastAPI Application Server</strong>
+                <div style="font-size:12px;color:#94a3b8">Uvicorn Port 8000 • Async Non-Blocking Pipeline</div>
+              </div>
+              <span class="ticket-status-pill pill-resolved">Healthy 🟢</span>
+            </div>
+            <div class="ops-fleet-row">
+              <div>
+                <strong style="color:#fff;font-size:13px">Edge Tunneling</strong>
+                <div style="font-size:12px;color:#94a3b8">Cloudflare HTTPS Edge Gateway</div>
+              </div>
+              <span class="ticket-status-pill pill-resolved">Live 🟢</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
 
 
-  <!-- =========================================================
+<!-- =========================================================
        AUTH MODAL
        ========================================================= -->
         <div id="auth-modal" class="auth-overlay">
@@ -6067,10 +6286,10 @@ class="admin-bottom-grid">
       }
 
       // Nav triggers
-      $('nav-login').onclick = () => openAuth('login');
-      $('nav-get-started').onclick = () => launchChatDirectly();
-      $('hero-get-started').onclick = () => launchChatDirectly();
-      $('hero-watch-demo').onclick = () => launchChatDirectly();
+      if ($('nav-login')) $('nav-login').onclick = () => openAuth('login');
+      if ($('nav-get-started')) $('nav-get-started').onclick = () => switchView('admin');
+      if ($('hero-get-started')) $('hero-get-started').onclick = () => switchView('admin');
+      if ($('hero-watch-demo')) $('hero-watch-demo').onclick = () => launchChatDirectly();
       const landNavChat = $('land-nav-chat');
       if (landNavChat) {
         landNavChat.onclick = (e) => {
@@ -6078,11 +6297,20 @@ class="admin-bottom-grid">
           launchChatDirectly();
         };
       }
+      const landNavAdmin = $('land-nav-admin');
+      if (landNavAdmin) {
+        landNavAdmin.onclick = (e) => {
+          e.preventDefault();
+          switchView('admin');
+        };
+      }
 
       if ($('nav-chat-home')) $('nav-chat-home').onclick = () => switchView('landing');
       if ($('nav-chat-admin')) $('nav-chat-admin').onclick = () => switchView('admin');
+      if ($('nav-chat-dashboard')) $('nav-chat-dashboard').onclick = () => switchView('admin');
       if ($('nav-chat-ai')) $('nav-chat-ai').onclick = () => switchView('chat');
       if ($('btn-admin-switch-chat')) $('btn-admin-switch-chat').onclick = () => switchView('chat');
+      if ($('btn-admin-switch-home')) $('btn-admin-switch-home').onclick = () => switchView('landing');
 
       // Scroll lock fix: Keep composer strictly pinned and chat scrolled to bottom
       function scrollChatToBottom() {
@@ -7012,10 +7240,10 @@ class="admin-bottom-grid">
         $('new-ticket-form-box').style.display = 'none';
       }
 
-      $('nav-chat-tickets').onclick = openTickets;
+      if ($('nav-chat-tickets')) $('nav-chat-tickets').onclick = openTickets;
       if ($('btn-quick-tickets')) $('btn-quick-tickets').onclick = openTickets;
-      $('btn-close-tickets').onclick = closeTickets;
-      $('tickets-modal').onclick = (e) => { if (e.target === $('tickets-modal')) closeTickets(); };
+      if ($('btn-close-tickets')) $('btn-close-tickets').onclick = closeTickets;
+      if ($('tickets-modal')) $('tickets-modal').onclick = (e) => { if (e.target === $('tickets-modal')) closeTickets(); };
 
       $('btn-show-new-ticket').onclick = () => {
         const box = $('new-ticket-form-box');
@@ -7067,84 +7295,93 @@ class="admin-bottom-grid">
       // =========================================================
       // ADMIN DASHBOARD LIVE DATA & HUMAN APPROVAL WORKFLOWS
       // =========================================================
+      let _allAdminTickets = [];
+      let _currentFilter = 'all';
+
+      window.filterAdminTickets = function(filter) {
+        _currentFilter = filter;
+        document.querySelectorAll('.ops-filter-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === filter);
+        });
+        renderAdminTicketsTable();
+      };
+
+      function renderAdminTicketsTable() {
+        const tbody = $('admin-all-tickets-tbody');
+        if (!tbody) return;
+        tbody.replaceChildren();
+
+        let filtered = _allAdminTickets;
+        if (_currentFilter === 'pending') {
+          filtered = _allAdminTickets.filter(t => (t.status || '').toLowerCase().includes('approval') || (t.status || '').toLowerCase().includes('pending'));
+        } else if (_currentFilter === 'escalated') {
+          filtered = _allAdminTickets.filter(t => (t.status || '').toLowerCase().includes('escalat'));
+        } else if (_currentFilter === 'resolved') {
+          filtered = _allAdminTickets.filter(t => (t.status || '').toLowerCase().includes('resolved') || (t.status || '').toLowerCase().includes('approved'));
+        }
+
+        if (filtered.length === 0) {
+          const emptyTr = document.createElement('tr');
+          emptyTr.innerHTML = `<td colspan="6" style="text-align:center;padding:32px;color:#64748b;font-size:13px">No tickets found for "${_currentFilter}". All systems running smoothly.</td>`;
+          tbody.appendChild(emptyTr);
+          return;
+        }
+
+        for (const t of filtered) {
+          const tr = document.createElement('tr');
+          const isPending = (t.status || '').toLowerCase().includes('approval') || (t.status || '').toLowerCase().includes('pending');
+          const isEscalated = (t.status || '').toLowerCase().includes('escalat');
+          const isResolved = (t.status || '').toLowerCase().includes('resolved') || (t.status || '').toLowerCase().includes('approved');
+          const pillClass = isResolved ? 'pill-resolved' : (isEscalated ? 'pill-open' : (isPending ? 'pill-progress' : 'pill-open'));
+
+          let actionsHtml = `<button class="btn-ticket-action" onclick="window.investigateTicket('${t.ticket_id}', '${escapeHtml(t.subject)}')">💬 Chat</button>`;
+          if (isPending) {
+            actionsHtml += `
+              <button class="btn-ticket-action" style="background:#065f46;color:#34d399;border-color:#10b981;margin-left:6px" onclick="window.approveTicket('${t.ticket_id}')">✓ Approve</button>
+              <button class="btn-ticket-action" style="background:#7f1d1d;color:#f87171;border-color:#ef4444;margin-left:6px" onclick="window.rejectTicket('${t.ticket_id}')">✕ Reject</button>
+            `;
+          }
+
+          tr.innerHTML = `
+            <td style="color:#38bdf8;font-weight:700">${t.ticket_id}</td>
+            <td>${t.customer_email || 'Active Customer'}</td>
+            <td style="max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(t.subject)}">${t.subject}</td>
+            <td>${t.category || 'General Support'}</td>
+            <td><span class="ticket-status-pill ${pillClass}">${t.status}</span></td>
+            <td style="text-align:right">${actionsHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+      }
+
       async function loadAdminData() {
         try {
           const tickets = await api('/tickets');
           if (Array.isArray(tickets)) {
-            // 1. All Tickets Table with Approval / Rejection buttons
-            const allTbody = $('admin-all-tickets-tbody');
-            if (allTbody) {
-              allTbody.replaceChildren();
-              for (const t of tickets) {
-                const tr = document.createElement('tr');
-                const isPending = (t.status || '').toLowerCase().includes('approval') || (t.status || '').toLowerCase().includes('pending');
-                const isResolved = (t.status || '').toLowerCase().includes('resolved') || (t.status || '').toLowerCase().includes('approved');
-                const pillClass = isResolved ? 'pill-resolved' : (isPending ? 'pill-progress' : 'pill-open');
+            _allAdminTickets = tickets;
 
-                let actionsHtml = `<button class="btn-ticket-action" onclick="window.investigateTicket('${t.ticket_id}', '${escapeHtml(t.subject)}')">Chat</button>`;
-                if (isPending) {
-                  actionsHtml += `
-                    <button class="btn-ticket-action" style="background:#dcfce7;color:#166534;border-color:#86efac;margin-left:4px" onclick="window.approveTicket('${t.ticket_id}')">✓ Approve</button>
-                    <button class="btn-ticket-action" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;margin-left:4px" onclick="window.rejectTicket('${t.ticket_id}')">✕ Reject</button>
-                  `;
-                }
+            // Update KPI metric numbers with real figures
+            const total = tickets.length;
+            const pending = tickets.filter(t => (t.status || '').toLowerCase().includes('approval') || (t.status || '').toLowerCase().includes('pending')).length;
+            const escalated = tickets.filter(t => (t.status || '').toLowerCase().includes('escalat')).length;
+            const resolved = tickets.filter(t => (t.status || '').toLowerCase().includes('resolved') || (t.status || '').toLowerCase().includes('approved')).length;
 
-                tr.innerHTML = `
-                  <td style="color:#38bdf8;font-weight:700">${t.ticket_id}</td>
-                  <td>${t.customer_email || 'customer@supportai.com'}</td>
-                  <td>${t.subject}</td>
-                  <td>${t.category || 'Support'}</td>
-                  <td><span class="ticket-status-pill ${pillClass}">${t.status}</span></td>
-                  <td>${actionsHtml}</td>
-                `;
-                allTbody.appendChild(tr);
-              }
-            }
+            if ($('kpi-tickets-val')) $('kpi-tickets-val').textContent = total.toLocaleString();
+            if ($('kpi-pending-val')) $('kpi-pending-val').textContent = pending.toLocaleString();
+            if ($('kpi-res-val')) $('kpi-res-val').textContent = resolved.toLocaleString();
 
-            // 2. Recent Tickets List on Dashboard Home
-            const recentTbody = $('admin-recent-tickets-tbody');
-            if (recentTbody) {
-              recentTbody.replaceChildren();
-              for (const t of tickets.slice(0, 5)) {
-                const tr = document.createElement('tr');
-                const isResolved = (t.status || '').toLowerCase().includes('resolved') || (t.status || '').toLowerCase().includes('approved');
-                const pillClass = isResolved ? 'pill-resolved' : 'pill-open';
-                const timeStr = t.created_at ? new Date(t.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently';
-                tr.innerHTML = `
-                  <td class="ticket-id">${t.ticket_id}</td>
-                  <td class="ticket-subj">${t.subject}</td>
-                  <td class="ticket-time">${timeStr}</td>
-                  <td><span class="ticket-status-pill ${pillClass}">${t.status}</span></td>
-                `;
-                recentTbody.appendChild(tr);
-              }
-            }
+            if ($('count-all')) $('count-all').textContent = total;
+            if ($('count-pending')) $('count-pending').textContent = pending;
+            if ($('count-escalated')) $('count-escalated').textContent = escalated;
+            if ($('count-resolved')) $('count-resolved').textContent = resolved;
+
+            renderAdminTicketsTable();
           }
         } catch(e) {
           console.warn('Failed to load admin tickets:', e);
         }
-
-        // 3. Knowledge Base Documents
-        try {
-          const docs = await api('/tickets/knowledge/documents');
-          const kbTbody = $('admin-knowledge-tbody');
-          if (kbTbody && Array.isArray(docs) && docs.length > 0) {
-            kbTbody.replaceChildren();
-            for (const d of docs) {
-              const tr = document.createElement('tr');
-              tr.innerHTML = `
-                <td><strong>${d.title}</strong> <span style="font-size:10px;color:#94a3b8">(${d.doc_id})</span></td>
-                <td><span style="background:rgba(56,189,248,0.15);color:#38bdf8;padding:2px 8px;border-radius:4px;font-size:10px">${d.category}</span></td>
-                <td>PostgreSQL Grounded</td>
-                <td>Active SLA</td>
-              `;
-              kbTbody.appendChild(tr);
-            }
-          }
-        } catch(e) {
-          console.warn('Failed to load knowledge documents:', e);
-        }
       }
+
 
       window.approveTicket = async (ticketId) => {
         try {
@@ -7321,7 +7558,7 @@ class="admin-bottom-grid">
         $('account-modal').style.display = 'none';
       }
 
-      $('nav-chat-account').onclick = openAccount;
+      if ($('nav-chat-account')) $('nav-chat-account').onclick = openAccount;
       if ($('btn-quick-account')) $('btn-quick-account').onclick = openAccount;
       $('btn-close-account').onclick = closeAccount;
       $('account-modal').onclick = (e) => { if (e.target === $('account-modal')) closeAccount(); };

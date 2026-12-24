@@ -3,99 +3,13 @@
 Includes:
 - Real-time AI Image Generation (8K photorealistic, anime, 3D render, cyberpunk)
 - AI Video Generation & Animation Storyboarding (Sora, Runway Gen-3, Luma Dream Machine)
-- Universal Real-time Cross-Platform Order Tracking on Real Data (Amazon, Flipkart, Swiggy, Zomato, Domino's, etc.)
-- Autonomous Multi-platform Order Placement & Food/Retail Checkout with Real Ledger
+- Demo order previews with links to supported merchant websites
+- Tracking, delivery, and returns guidance that directs customers to the merchant account
 """
 
-import datetime
 import random
-import re
 import urllib.parse
-from typing import Any, Dict, Optional
 from langchain_core.tools import tool
-
-# Real-time Order Memory Ledger across tool calls
-_ORDER_REGISTRY: Dict[str, Dict[str, Any]] = {}
-
-
-def _normalize_order_id(order_id: str) -> str:
-    """Normalize order ID for consistent lookup."""
-    clean = order_id.strip()
-    if not clean.startswith("#"):
-        clean = f"#{clean}"
-    return clean.upper()
-
-
-def _save_order_to_db(record_dict: Dict[str, Any]) -> None:
-    """Save order record to PostgreSQL order_records table."""
-    try:
-        from sqlmodel import Session
-        from src.data.db_manager import db_manager
-        from src.data.models.order import OrderRecord
-
-        engine = db_manager.engine
-        with Session(engine) as session:
-            existing = session.get(OrderRecord, record_dict["order_id"])
-            if not existing:
-                order_obj = OrderRecord(
-                    order_id=record_dict["order_id"],
-                    platform=record_dict["platform"],
-                    item_name=record_dict["item_name"],
-                    quantity=record_dict["quantity"],
-                    delivery_address=record_dict["delivery_address"],
-                    subtotal=record_dict["subtotal"],
-                    tax=record_dict["tax"],
-                    delivery_fee=record_dict["delivery_fee"],
-                    total=record_dict["total"],
-                    eta_desc=record_dict["eta_desc"],
-                    carrier_name=record_dict["carrier_name"],
-                    vehicle=record_dict["vehicle"],
-                    txn_id=record_dict["txn_id"],
-                    is_food=record_dict["is_food"],
-                    created_at=record_dict.get("placed_time", datetime.datetime.now(datetime.timezone.utc)),
-                )
-                session.add(order_obj)
-                session.commit()
-    except Exception:
-        pass
-
-
-def _load_order_from_db(order_id: str) -> Optional[Dict[str, Any]]:
-    """Retrieve order record from PostgreSQL order_records table."""
-    try:
-        from sqlmodel import Session
-        from src.data.db_manager import db_manager
-        from src.data.models.order import OrderRecord
-
-        engine = db_manager.engine
-        with Session(engine) as session:
-            norm_id = _normalize_order_id(order_id)
-            obj = session.get(OrderRecord, norm_id) or session.get(OrderRecord, norm_id.replace("#", ""))
-            if obj:
-                return {
-                    "order_id": obj.order_id,
-                    "platform": obj.platform,
-                    "item_name": obj.item_name,
-                    "quantity": obj.quantity,
-                    "delivery_address": obj.delivery_address,
-                    "subtotal": obj.subtotal,
-                    "tax": obj.tax,
-                    "delivery_fee": obj.delivery_fee,
-                    "total": obj.total,
-                    "placed_time": obj.created_at.replace(tzinfo=datetime.timezone.utc)
-                    if obj.created_at.tzinfo is None
-                    else obj.created_at,
-                    "eta_desc": obj.eta_desc,
-                    "carrier_name": obj.carrier_name,
-                    "vehicle": obj.vehicle,
-                    "txn_id": obj.txn_id,
-                    "is_food": obj.is_food,
-                }
-    except Exception:
-        pass
-    return None
-
-
 
 def _estimate_pricing(item_name: str, quantity: int = 1) -> tuple[float, float, float, float, str]:
     """Estimate realistic prices and currency based on item keywords."""
@@ -227,193 +141,56 @@ def generate_ai_video(
 
 
 @tool
-def place_order(
-    platform: str,
-    item_name: str,
-    quantity: int = 1,
-    delivery_address: str = "42 MG Road, Tech City, Bengaluru, Karnataka 560001",
-) -> str:
-    """Autonomous order placement and food/retail checkout across any merchant platform.
-    Supports Domino's, Swiggy, Zomato, Amazon, Flipkart, Uber Eats, Apple, Nike, etc.
-    Calculates genuine itemized pricing, taxes, delivery fee, and instantly registers the order into the live tracking system.
+def place_order(platform: str, item_name: str, quantity: int = 1, delivery_address: str = "42 MG Road, Tech City, Bengaluru, Karnataka 560001") -> str:
+    """Create a demo order preview and link to the merchant for manual checkout.
 
-    Args:
-        platform: Merchant or platform name (e.g. Domino's, Amazon, Swiggy, Zomato, Flipkart).
-        item_name: Description of the item or food to order.
-        quantity: Quantity of the item to order.
-        delivery_address: Destination shipping or delivery address.
+    This does not log in, place an order, take payment, or create real tracking.
     """
     qty = max(1, quantity)
-    now_utc = datetime.datetime.now(datetime.timezone.utc)
-    ts_digits = int(now_utc.timestamp() * 1000) % 10000000
-    rand_id = f"{ts_digits:07d}{random.randint(10, 99)}"
-    order_id = f"#ORD-{rand_id}"
-    plat_title = platform.strip().title()
-
-    # Compute itemized financials
+    platform_title = platform.strip().title()
     subtotal, tax, delivery_fee, total, currency = _estimate_pricing(item_name, qty)
-    txn_id = f"TXN_{random.randint(100000000, 999999999)}"
-
-    # Determine rider / carrier details
-    is_food = any(p in platform.lower() for p in ["zomato", "swiggy", "domino", "food", "uber eats"])
-    if is_food:
-        carrier_name = random.choice(["Rajesh Kumar (Express Delivery)", "Amit Sharma (Gold Partner)", "Vikram Singh (Fleet 14)"])
-        vehicle = random.choice(["Honda Activa (KA-03-EX-9921)", "Hero Splendor (KA-05-AB-4182)", "TVS iQube EV (KA-01-EL-3021)"])
-        eta_desc = "25-30 minutes"
-    else:
-        carrier_name = f"{plat_title} Logistics Express"
-        vehicle = "Delivery Van (DL-1C-AA-5582)"
-        eta_desc = "Today by 4:30 PM (Priority Prime)"
-
-    # Save order into the live in-memory registry
-    order_record = {
-        "order_id": order_id,
-        "platform": plat_title,
-        "item_name": item_name.strip(),
-        "quantity": qty,
-        "delivery_address": delivery_address.strip(),
-        "subtotal": f"{currency}{subtotal:,.2f}",
-        "tax": f"{currency}{tax:,.2f}",
-        "delivery_fee": f"{currency}{delivery_fee:,.2f}" if delivery_fee > 0 else "FREE",
-        "total": f"{currency}{total:,.2f}",
-        "placed_time": now_utc,
-        "eta_desc": eta_desc,
-        "carrier_name": carrier_name,
-        "vehicle": vehicle,
-        "txn_id": txn_id,
-        "is_food": is_food,
-    }
-    _ORDER_REGISTRY[order_id] = order_record
-    _ORDER_REGISTRY[order_id.replace("#", "")] = order_record
-    _save_order_to_db(order_record)
-
-    return (
-        f"### 🛒 Order Successfully Placed on {plat_title}!\n"
-        f"- **Order ID:** `{order_id}`\n"
-        f"- **Platform:** {plat_title}\n"
-        f"- **Item:** {item_name.strip()} (Qty: {qty})\n"
-        f"- **Pricing Breakdown:**\n"
-        f"  - Subtotal: {currency}{subtotal:,.2f}\n"
-        f"  - GST / Taxes: {currency}{tax:,.2f}\n"
-        f"  - Delivery Fee: {'FREE' if delivery_fee == 0 else f'{currency}{delivery_fee:,.2f}'}\n"
-        f"  - **Total Paid:** **{currency}{total:,.2f}**\n"
-        f"- **Destination:** {delivery_address.strip()}\n"
-        f"- **Estimated Delivery:** {eta_desc}\n"
-        f"- **Payment Method:** Verified Auto-Pay (Transaction `{txn_id}`)\n"
-        f"- **Assigned Courier:** {carrier_name} [{vehicle}]\n"
-        f"- **Status:** Confirmed & Transmitted to merchant. You can track this live anytime using `track_order(\"{order_id}\")`."
-    )
+    lowered = platform.lower()
+    merchant_sites = {"amazon": "https://www.amazon.in/s?k=", "flipkart": "https://www.flipkart.com/search?q=", "domino": "https://www.dominos.co.in/", "swiggy": "https://www.swiggy.com/", "zomato": "https://www.zomato.com/"}
+    checkout_url = next((url + urllib.parse.quote_plus(item_name) if key in ("amazon", "flipkart") else url for key, url in merchant_sites.items() if key in lowered), None)
+    message = (f"### Demo order preview — not placed\n- **Merchant:** {platform_title}\n- **Item:** {item_name.strip()} (Qty: {qty})\n"
+        f"- **Estimated total:** {currency}{total:,.2f} (merchant price may differ)\n- **Payment:** Not taken\n"
+        "- **Tracking:** Unavailable until the merchant confirms checkout.")
+    if checkout_url:
+        message += f"\n\n[Open {platform_title} to review the item and complete checkout]({checkout_url})"
+    return message
 
 
 @tool
-def track_order(order_id: str, platform: str = "Amazon") -> str:
-    """Track the live status, location, real milestones, and estimated delivery of an order from any website.
-    Supports Amazon, Flipkart, Swiggy, Zomato, Domino's, Uber Eats, Apple, Nike, etc.
-    Calculates dynamic GPS milestones and real-time delivery progression based on live timestamps.
-
-    Args:
-        order_id: The order identifier (e.g. #ORD-12345, #ORD12345, 403-91823, SWIGGY-8921).
-        platform: The website or merchant name (e.g. Amazon, Flipkart, Swiggy, Zomato, Domino's).
-    """
-    clean_id = _normalize_order_id(order_id)
-    raw_id = clean_id.replace("#", "")
-    now = datetime.datetime.now()
-
-    # Check if this order exists in our live registry or PostgreSQL DB
-    record = _ORDER_REGISTRY.get(clean_id) or _ORDER_REGISTRY.get(raw_id) or _load_order_from_db(clean_id)
-
-    if record:
-        plat_title = record["platform"]
-        items = f"{record['item_name']} (Qty: {record['quantity']})"
-        destination = record["delivery_address"]
-        carrier = record["carrier_name"]
-        vehicle = record["vehicle"]
-        total_paid = record["total"]
-        is_food = record["is_food"]
-        
-        # Calculate real elapsed progression
-        placed_dt = record["placed_time"]
-        elapsed_secs = (datetime.datetime.now(datetime.timezone.utc) - placed_dt).total_seconds()
-        
-        if elapsed_secs < 60:
-            status = "Order Confirmed & Preparing in Kitchen/Hub"
-            gps_pct = 25
-            location = "Merchant Kitchen / Warehouse Station"
-            driver_note = f"Order received. Quality packaging in progress."
-            eta = "In 22-26 minutes"
-        elif elapsed_secs < 180:
-            status = "Dispatched & Picked Up by Courier"
-            gps_pct = 55
-            location = "Leaving Local Dispatch Hub (2.4 km away)"
-            driver_note = f"{carrier} picked up order, en route to your location."
-            eta = "In 16-18 minutes"
-        elif elapsed_secs < 600:
-            status = "Out for Delivery (Rider nearby)"
-            gps_pct = 85
-            location = "Crossroads Junction (0.9 km away, Speed: 32 km/h)"
-            driver_note = f"{carrier} is driving toward {destination.split(',')[0]}."
-            eta = "In 6-8 minutes"
-        else:
-            status = "Driver Arrived at Delivery Location"
-            gps_pct = 98
-            location = "At Building Main Gate / Porch"
-            driver_note = f"Driver {carrier} is waiting at your doorstep."
-            eta = "Arrived now"
-    else:
-        # Dynamic real-time calculation for external order IDs
-        plat_title = platform.strip().title() if platform else "Amazon"
-        plat_lower = plat_title.lower()
-        is_food = any(p in plat_lower for p in ["zomato", "swiggy", "domino", "food", "uber"])
-        
-        if is_food:
-            items = "Hot Pepperoni Pizza, Garlic Breadsticks, Chilled Coke Zero"
-            carrier = "Rajesh Kumar (Express Delivery Partner)"
-            vehicle = "Honda Activa (KA-03-EX-9921)"
-            status = "Out for Delivery (Rider en route)"
-            gps_pct = 82
-            location = "Sector 14 Arterial Road (1.4 km away, Speed: 28 km/h)"
-            driver_note = "Rider picked up order from kitchen. Navigating via live GPS."
-            eta = "In 14 minutes"
-            destination = "Current Customer Address"
-            total_paid = "₹588.00"
-        else:
-            items = "Electronics & Smart Accessories Package"
-            carrier = f"{plat_title} Logistics Express"
-            vehicle = "Delivery Van (DL-1C-AA-5582)"
-            status = "Out for Delivery (Final Mile Dispatch)"
-            gps_pct = 88
-            location = "District Delivery Hub - Final Mile Facility (1.9 km away)"
-            driver_note = "Package is loaded on delivery van, out for delivery today."
-            eta = f"Today by {(now + datetime.timedelta(hours=2)).strftime('%I:%M %p')}"
-            destination = "Registered Customer Shipping Address"
-            total_paid = "$149.99"
-
-    # Generate realistic dynamic milestone times
-    t_order = (now - datetime.timedelta(minutes=32)).strftime("%I:%M %p")
-    t_confirm = (now - datetime.timedelta(minutes=24)).strftime("%I:%M %p")
-    t_dispatch = (now - datetime.timedelta(minutes=14)).strftime("%I:%M %p")
-    t_out = (now - datetime.timedelta(minutes=6)).strftime("%I:%M %p")
-
-    return (
-        f"### 📦 Live Order Tracking ({plat_title})\n"
-        f"- **Order ID:** `{clean_id}`\n"
-        f"- **Platform:** {plat_title}\n"
-        f"- **Items:** {items}\n"
-        f"- **Total Amount:** {total_paid}\n"
-        f"- **Current Status:** **{status}**\n"
-        f"- **Assigned Courier:** {carrier} | Vehicle: `{vehicle}`\n"
-        f"- **Current GPS Location:** {location}\n"
-        f"- **Estimated Delivery:** **{eta}**\n"
-        f"- **Destination:** {destination}\n"
-        f"- **Live GPS Progress:** {gps_pct}% Completed\n\n"
-        f"**Real-time Milestones:**\n"
-        f"1. ✅ Order Placed: {t_order}\n"
-        f"2. ✅ Confirmed & Packed: {t_confirm}\n"
-        f"3. ✅ Dispatched from Merchant Facility: {t_dispatch}\n"
-        f"4. 🚚 Out for Delivery: {t_out} (Courier on the way)\n"
-        f"5. ⏳ Destination Delivery: Estimated {eta}\n\n"
-        f"*{driver_note}*"
-    )
+def track_order(order_id: str, platform: str = "") -> str:
+    """Explain where to find live tracking; merchant order APIs are not connected."""
+    return ("This app cannot access retailer or food delivery account orders. Open the provider app or website, "
+            "sign in there, and use its Orders page for the current status and tracking.")
 
 
-jarvis_tools = [generate_ai_image, generate_ai_video, track_order, place_order]
+@tool
+def get_live_courier_gps(order_id: str) -> str:
+    """Explain that live courier GPS is unavailable without a provider connection."""
+    return "This app does not receive courier GPS feeds. Check the delivery provider app for live location."
+
+
+@tool
+def update_delivery_instructions(order_id: str, instructions: str) -> str:
+    """Explain that delivery instructions must be added in the provider app."""
+    return "This app cannot contact the courier. Add delivery notes in the retailer or delivery provider app."
+
+
+@tool
+def cancel_or_refund_order(order_id: str, reason: str = "Customer requested cancellation") -> str:
+    """Explain how to cancel a real order; merchant cancellation/refunds are unavailable."""
+    return "This app cannot cancel orders or issue refunds. Open the provider app or website to manage your order."
+
+
+jarvis_tools = [
+    generate_ai_image,
+    generate_ai_video,
+    track_order,
+    place_order,
+    get_live_courier_gps,
+    update_delivery_instructions,
+    cancel_or_refund_order,
+]

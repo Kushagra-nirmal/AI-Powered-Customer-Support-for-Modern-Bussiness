@@ -35,13 +35,21 @@ class User(BaseModel, table=True):
 
     def verify_password(self, password: str) -> bool:
         """Verify if the provided password matches the hash."""
-        return bcrypt.checkpw(password.encode("utf-8"), self.hashed_password.encode("utf-8"))
+        if not password or not self.hashed_password:
+            return False
+        try:
+            return bcrypt.checkpw(password.encode("utf-8")[:72], self.hashed_password.encode("utf-8"))
+        except Exception:
+            return False
 
     @staticmethod
     def hash_password(password: str) -> str:
         """Hash a password using bcrypt."""
-        salt = bcrypt.gensalt()
-        return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
+        if not password:
+            raise ValueError("Password cannot be empty")
+        pwd_bytes = password.encode("utf-8")[:72]
+        salt = bcrypt.gensalt(rounds=10)
+        return bcrypt.hashpw(pwd_bytes, salt).decode("utf-8")
 
 
 # Avoid circular imports

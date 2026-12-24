@@ -5,7 +5,8 @@
 Param(
     [string]$Port = "8000",
     [string]$HostAddress = "0.0.0.0",
-    [switch]$OpenBrowser
+    [switch]$OpenBrowser,
+    [switch]$KeepAlive
 )
 
 $ErrorActionPreference = "Continue"
@@ -50,14 +51,32 @@ if (-not $Wait) {
         if (Test-Path $PidFile) {
             try {
                 $OldPid = (Get-Content $PidFile -TotalCount 1).Trim()
-                if ($OldPid -and -not (Get-Process -Id [int]$OldPid -ErrorAction SilentlyContinue)) {
+                if ($OldPid -and -not (Get-Process -Id ([int]$OldPid) -ErrorAction SilentlyContinue)) {
                     Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
                 }
             } catch {}
         }
         $PgLog = Join-Path $env:TEMP "production-agentic-postgres.log"
-        & "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe" -D $PgData -l $PgLog -o "-p $PgPort" start
-        Start-Sleep -Seconds 2
+        $cmd = "`"C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe`" -D `"$PgData`" -l `"$PgLog`" -o `"-p $PgPort`" start"
+        try {
+            Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd } | Out-Null
+        } catch {
+            & "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe" -D $PgData -l $PgLog -o "-p $PgPort" start
+        }
+        
+        $PgStarted = $false
+        for ($i = 0; $i -lt 15; $i++) {
+            Start-Sleep -Seconds 1
+            if (Test-TcpPort -Address "127.0.0.1" -PortNumber $PgPort) {
+                $PgStarted = $true
+                break
+            }
+        }
+        if ($PgStarted) {
+            Write-Host "[1/3] PostgreSQL database active on port $PgPort." -ForegroundColor Green
+        } else {
+            Write-Host "Warning: PostgreSQL database did not respond on port $PgPort within 15 seconds. Check $PgLog" -ForegroundColor Red
+        }
     }
 } else {
     Write-Host "[1/3] PostgreSQL database active on port $PgPort." -ForegroundColor Green
@@ -95,7 +114,12 @@ if (-not $ApiWait) {
     $env:HOST = $HostAddress
     $ApiLog = Join-Path $env:TEMP "production-agentic-api.log"
     $ApiErrorLog = Join-Path $env:TEMP "production-agentic-api.err.log"
-    Start-Process -FilePath $VenvPython -ArgumentList "run.py" -WorkingDirectory $ScriptDir -WindowStyle Hidden -RedirectStandardOutput $ApiLog -RedirectStandardError $ApiErrorLog
+    $BackendCmd = "`"$VenvPython`" run.py"
+    try {
+        Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $BackendCmd; CurrentDirectory = $ScriptDir } | Out-Null
+    } catch {
+        Start-Process -FilePath $VenvPython -ArgumentList "run.py" -WorkingDirectory $ScriptDir -WindowStyle Hidden -RedirectStandardOutput $ApiLog -RedirectStandardError $ApiErrorLog
+    }
     $Healthy = $false
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Seconds 1
@@ -134,7 +158,12 @@ if ($ExistingCf) {
     Write-Host "Starting new Cloudflare Tunnel daemon..." -ForegroundColor Yellow
 }
 if (Test-Path $TunnelLog) { Remove-Item $TunnelLog -Force -ErrorAction SilentlyContinue }
-Start-Process -FilePath $Cloudflared -ArgumentList "tunnel --url http://127.0.0.1:$Port --protocol http2 --edge-ip-version 4 --logfile $TunnelLog" -WorkingDirectory $ScriptDir -WindowStyle Hidden
+$CfCmd = "`"$Cloudflared`" tunnel --url http://127.0.0.1:$Port --protocol http2 --edge-ip-version 4 --logfile `"$TunnelLog`""
+try {
+    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $CfCmd; CurrentDirectory = $ScriptDir } | Out-Null
+} catch {
+    Start-Process -FilePath $Cloudflared -ArgumentList "tunnel --url http://127.0.0.1:$Port --protocol http2 --edge-ip-version 4 --logfile $TunnelLog" -WorkingDirectory $ScriptDir -WindowStyle Hidden
+}
 
 # Extract Public URL
 $PublicUrl = ""
@@ -161,6 +190,11 @@ if (-not $PublicUrl) {
 }
 
 if ($PublicUrl) {
+    try {
+        $TunnelFile = Join-Path $ScriptDir "src\static\tunnel_url.txt"
+        Set-Content -Path $TunnelFile -Value $PublicUrl -NoNewline -Force
+    } catch {}
+
     Write-Host "`n==================================================================" -ForegroundColor Green
     Write-Host "   🎉 GLOBAL PUBLIC DEPLOYMENT URL READY!                         " -ForegroundColor Green
     Write-Host "   Use this URL on ANY smartphone, tablet, laptop, or PC:        " -ForegroundColor White
@@ -168,6 +202,12 @@ if ($PublicUrl) {
     Write-Host "==================================================================`n" -ForegroundColor Green
     if ($OpenBrowser) {
         Start-Process $PublicUrl
+    }
+    if ($KeepAlive) {
+        Write-Host "Deployment is active and healthy. Running persistent monitor loop..." -ForegroundColor Green
+        while ($true) {
+            Start-Sleep -Seconds 30
+        }
     }
 } else {
     Write-Host "`nCloudflare Tunnel did not publish a URL. Check $TunnelLog for details.`n" -ForegroundColor Red

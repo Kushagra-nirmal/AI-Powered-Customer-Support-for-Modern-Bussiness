@@ -1,27 +1,47 @@
-# Production-Grade Agentic AI System
+# Production Grade Agentic Support System
 
-## 🌐 Run & Deploy the Customer Support App (Any Device, Any Browser)
+A customer support workspace with an AI assistant, knowledge tools, and a demo merchant checkout handoff.
 
-This repository includes a tier-1 customer-facing landing page, chat interface, and admin dashboard served by the FastAPI backend.
+## Project status
 
-### 🚀 Instant 1-Click Global Deployment (Public HTTPS URL)
-To launch the entire platform and access it from **any smartphone, tablet, laptop, or PC worldwide**:
-- Simply double-click **`launch_public_app.bat`** (or run `powershell -ExecutionPolicy Bypass -File deploy_public_url.ps1`).
-- This automatically starts the PostgreSQL database, launches the backend, and spins up a secure global Cloudflare HTTPS tunnel.
-- **Active Public URL**: [https://driven-divisions-remember-departments.trycloudflare.com](https://driven-divisions-remember-departments.trycloudflare.com)
-- **Local Access**: [http://127.0.0.1:8000](http://127.0.0.1:8000) (API Docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs))
-- **Live Health Check**: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) | **Tickets API**: [http://127.0.0.1:8000/api/v1/tickets](http://127.0.0.1:8000/api/v1/tickets)
+The commerce flow is a demo. It can create a price estimate and open a supported retailer website. Customers sign in, enter their address, and place the order on that retailer’s site. This app does not take payment, create retailer orders, or receive live delivery tracking. Amazon SP-API credentials are for approved selling-partner workflows and do not sign a shopper into a consumer account. Food and retail partner integrations require approval and provider-specific APIs.
 
-### ⚡ 6 Real-Time Multimodal Features on Real Data
-1. **Real-Time 8K AI Image Generation**: Instant high-resolution rendering with custom styles (Photorealistic, Anime, 3D Octane, Cyberpunk), prompt fixer, full-screen lightbox, and 1-click download.
-2. **AI Video Generation & Storyboarding**: Cinematic scene prompting for OpenAI Sora, Runway Gen-3, and Luma Dream Machine with camera direction and simulated 5-second video playback.
-3. **Universal Real-Time Order Tracking**: Live dynamic tracking across Amazon, Flipkart, Swiggy, Zomato, and Domino's with actual elapsed milestones, assigned rider details, vehicle registration, and interactive GPS telemetry refresh.
-4. **Autonomous Multi-Platform Ordering**: Live food and retail checkout with genuine itemized price breakdowns, GST/tax calculations, encrypted payment receipts, and synchronized tracking registration.
-5. **Full Hands-Free Voice Conversation**: Continuous Speech-to-Text with automatic 1.4s silence detection auto-send, coupled with natural British JARVIS Text-to-Speech audio response.
-6. **Grounded Live Web Search**: DuckDuckGo live internet retrieval with up-to-the-minute facts and verified clickable source citations.
+Demo order IDs and GPS routes are simulated. Refund requests are saved for review; no payment or refund is issued by the demo.
 
-### 📚 Interactive 6-Step Quick Guide for New Users
-New users can master every feature in seconds by clicking the **'🚀 Quick Guide'** button located in the landing nav, hero section, chat topbar, and welcome message. Each step includes a 1-click **'👉 Click to Test in Real-Time'** action that immediately launches the live prompt in chat.
+## Hosted app
+
+[Open the SupportAI JARVIS Railway app](https://supportai-jarvis-production.up.railway.app/)
+
+Provider API access and an authorized Railway account are required before a live commerce integration or deployment can be enabled.
+
+## Web Application & Navigation
+
+- **Landing Page (`/` or `/landing`)**: Easy, reliable, and fast overview of the project with a live in-browser Copilot test playground, 4-agent swarm architecture, core capabilities, real-time API health monitor, and Android APK download.
+- **AI Concierge & Operations Portal (`/app`)**: Interactive customer support chat and operations management console.
+- **Interactive API Explorer (`/docs`)**: OpenAPI Swagger UI testing suite.
+- **Model Context Protocol Discovery (`/.well-known/mcp-server`)**: Standard MCP 2026 catalog and JSON-RPC router (`/mcp`).
+
+---
+## ⚡ Quick Start: Support Copilot CLI
+
+Run the multi-agent copilot from any terminal:
+
+```bash
+# Windows Command Line or PowerShell
+.\atlas-copilot.cmd "How can I track an order I placed on Amazon?"
+
+# Or via Python directly:
+python scripts/atlas_copilot_cli.py "Where can I find tracking in my retailer account?"
+```
+
+You will see the four agents run end-to-end:
+1. **Planner Agent**: Emits subtasks and tool dependencies.
+2. **Retriever Agent**: Dispatches MCP tools (`track_order`, `get_live_courier_gps`) protected by circuit breakers.
+3. **Synthesizer Agent**: Drafts authoritative answer with verifiable `[S1][S2]` citations.
+4. **Critic Agent**: Validates factual grounding, SLA compliance, and approves without hallucination.
+5. **Execution Trace**: Reports run ID, execution latency, and OpenTelemetry link.
+
+---
 
 Modern **agentic AI systems**, whether running in **development, staging, or production**, are built as a **set of well-defined architectural layers** rather than a single service. Each layer is responsible for a specific concern such as **agent orchestration, memory management, security controls, scalability, and fault handling**. A production-grade agentic system typically combines these layers to ensure agents remain reliable, observable, and safe under real-world workloads.
 

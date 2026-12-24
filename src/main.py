@@ -5,7 +5,15 @@ import os
 import sys
 
 if sys.platform == "win32":
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    try:
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    except Exception:
+        pass
+    try:
+        import uvicorn.loops.asyncio
+        uvicorn.loops.asyncio.asyncio_loop_factory = lambda use_subprocess=False: asyncio.SelectorEventLoop
+    except Exception:
+        pass
 
 from contextlib import asynccontextmanager
 
@@ -30,6 +38,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from src.interface.router import api_router
+from src.mcp_server.mcp_router import router as mcp_router
+from src.agent.multi_agent.orchestrator import orchestrator
 from src.config.settings import settings
 from src.system.rate_limit import limiter
 from src.system.logs import logger
@@ -136,16 +146,57 @@ app.add_middleware(
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(api_router, prefix="/api")
 
+# Include Production-Grade MCP Server endpoints (/mcp, /.well-known/mcp-server)
+app.include_router(mcp_router)
+
+
+@app.post("/api/v1/copilot/run", tags=["copilot"])
+@app.post("/api/copilot/run", tags=["copilot"])
+async def run_copilot(request: Request):
+    """Run the 4-Agent Support Copilot (Planner -> Retriever -> Synthesizer -> Critic)."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    query = body.get("query", "").strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Missing 'query' parameter")
+    return await orchestrator.execute(query=query)
+
 # Static files directory
 _static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.isdir(_static_dir):
     app.mount("/static", StaticFiles(directory=_static_dir), name="static")
 
 
+@app.get("/landing", include_in_schema=False)
+@app.get("/landing.html", include_in_schema=False)
+async def landing_page():
+    """Serve the easy and reliable simple landing page."""
+    landing_path = os.path.join(_static_dir, "landing.html")
+    if os.path.exists(landing_path):
+        return FileResponse(landing_path)
+    return FileResponse(os.path.join(_static_dir, "index.html"))
+
+
+@app.get("/app", include_in_schema=False)
+@app.get("/chat", include_in_schema=False)
+@app.get("/portal", include_in_schema=False)
+@app.get("/console", include_in_schema=False)
+async def app_portal():
+    """Serve the customer support chat and operations portal."""
+    return FileResponse(os.path.join(_static_dir, "index.html"))
+
+
 @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
-async def frontend():
-    """Serve the customer support chat interface."""
-    return FileResponse(os.path.join(os.path.dirname(__file__), "static", "index.html"))
+async def frontend(request: Request):
+    """Serve the clean landing page by default, or the chat/admin app if query ?app=1 is specified."""
+    if request.query_params.get("app") in ("1", "true", "chat", "admin"):
+        return FileResponse(os.path.join(_static_dir, "index.html"))
+    landing_path = os.path.join(_static_dir, "landing.html")
+    if os.path.exists(landing_path):
+        return FileResponse(landing_path)
+    return FileResponse(os.path.join(_static_dir, "index.html"))
 
 
 @app.get("/favicon.ico", include_in_schema=False)
@@ -155,8 +206,11 @@ async def favicon():
 
 
 @app.get("/.well-known/{path:path}", include_in_schema=False)
-async def well_known():
-    """Return 204 No Content for browser devtools probes."""
+async def well_known(path: str):
+    """Return 204 No Content for browser devtools probes unless it's mcp-server."""
+    if path == "mcp-server":
+        from src.mcp_server.mcp_router import mcp_capability_discovery
+        return await mcp_capability_discovery()
     return Response(status_code=204)
 
 
