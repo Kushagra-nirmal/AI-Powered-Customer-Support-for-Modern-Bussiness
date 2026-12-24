@@ -1,5 +1,7 @@
 # SupportAI — Production-Grade Agentic Customer Support
 
+[![CI](https://github.com/Kushagra-nirmal/AI-Powered-Customer-Support-for-Modern-Bussiness/actions/workflows/ci.yml/badge.svg)](https://github.com/Kushagra-nirmal/AI-Powered-Customer-Support-for-Modern-Bussiness/actions/workflows/ci.yml)
+
 A multi-agent customer-support system built with **FastAPI + LangGraph**: a
 Planner → Retriever → Synthesizer → Critic copilot, an MCP tool server,
 JWT auth, tickets, orders, knowledge-base search, Prometheus metrics and a
@@ -129,8 +131,11 @@ DEMO_MODE=true uv run pytest -q
 
 ## Screenshots / demo
 
-_Add screenshots or a short demo GIF here (landing page, chat, tickets
-dashboard) — placeholder until captured._
+| Landing | Operations Portal | AI Chat |
+|---|---|---|
+| ![Landing](docs/screenshots/landing.png) | ![Operations Portal](docs/screenshots/portal.png) | ![AI Chat](docs/screenshots/chat.png) |
+
+_Real screenshots of the app running in demo mode (`DEMO_MODE=true`, mock LLM + SQLite, demo account)._
 
 ## Docs
 
