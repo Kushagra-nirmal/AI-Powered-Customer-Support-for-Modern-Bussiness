@@ -1,3 +1,12 @@
+# Stage 1: build the React portal (the one supported UI)
+FROM node:20-slim AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# Stage 2: Python API
 FROM python:3.13.2-slim
 
 # Set working directory
@@ -17,6 +26,7 @@ ENV APP_ENV=${APP_ENV} \
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     build-essential \
+    curl \
     libpq-dev \
     && pip install --upgrade pip \
     && pip install uv \
@@ -29,6 +39,7 @@ RUN uv venv && . .venv/bin/activate && uv pip install -e .
 
 # Copy the application
 COPY . .
+COPY --from=frontend /frontend/dist ./frontend/dist
 
 # Make entrypoint script executable - do this before changing user
 RUN chmod +x /app/scripts/docker-entrypoint.sh

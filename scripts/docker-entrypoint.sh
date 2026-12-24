@@ -50,11 +50,14 @@ fi
 
 # Check required sensitive environment variables
 if [[ -z "${JWT_SECRET_KEY:-}" ]]; then
-    export JWT_SECRET_KEY="supportai-jarvis-default-key-railway-2026"
+    export JWT_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+    echo "Warning: JWT_SECRET_KEY not set; generated an ephemeral one for this run."
 fi
 
 required_vars=()
-if [[ "${LLM_PROVIDER:-openai}" == "gemini" ]]; then
+if [[ "${DEMO_MODE:-}" == "true" ]]; then
+    echo "Demo mode: mock LLM + SQLite, no API key required."
+elif [[ "${LLM_PROVIDER:-openai}" == "gemini" ]]; then
     required_vars+=("GEMINI_API_KEY")
 else
     required_vars+=("OPENAI_API_KEY")

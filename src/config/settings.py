@@ -154,6 +154,14 @@ class Settings:
         self.LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv(provider_key, "")
         default_model = "gemini-3.8-flash" if self.LLM_PROVIDER == "gemini" else "gpt-5-mini"
         self.DEFAULT_LLM_MODEL = os.getenv("DEFAULT_LLM_MODEL", default_model)
+        # Demo mode: mock LLM + SQLite so the app runs with no API key / Postgres.
+        # On when DEMO_MODE=true, or automatically when no LLM key is configured.
+        _demo_env = os.getenv("DEMO_MODE", "").lower()
+        self.DEMO_MODE = _demo_env in ("true", "1", "yes") or (
+            _demo_env not in ("false", "0", "no") and not self.LLM_API_KEY
+        )
+        if self.DEMO_MODE:
+            self.DEFAULT_LLM_MODEL = "demo-mock"
         self.DEFAULT_LLM_TEMPERATURE = float(os.getenv("DEFAULT_LLM_TEMPERATURE", "0.2"))
         self.MAX_TOKENS = int(os.getenv("MAX_TOKENS", "2000"))
         self.MAX_LLM_CALL_RETRIES = int(os.getenv("MAX_LLM_CALL_RETRIES", "3"))
@@ -168,7 +176,7 @@ class Settings:
         self.LONG_TERM_MEMORY_MODEL = os.getenv("LONG_TERM_MEMORY_MODEL", "gpt-5-nano")
         self.LONG_TERM_MEMORY_EMBEDDER_MODEL = os.getenv("LONG_TERM_MEMORY_EMBEDDER_MODEL", "text-embedding-3-small")
         self.LONG_TERM_MEMORY_COLLECTION_NAME = os.getenv("LONG_TERM_MEMORY_COLLECTION_NAME", "longterm_memory")
-        memory_default = "false" if self.LLM_PROVIDER == "gemini" else "true"
+        memory_default = "false" if (self.LLM_PROVIDER == "gemini" or self.DEMO_MODE) else "true"
         self.ENABLE_LONG_TERM_MEMORY = os.getenv("ENABLE_LONG_TERM_MEMORY", memory_default).lower() in (
             "true",
             "1",

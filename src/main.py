@@ -26,6 +26,7 @@ from typing import (
 from dotenv import load_dotenv
 from fastapi import (
     FastAPI,
+    HTTPException,
     Request,
     status,
 )
@@ -163,10 +164,26 @@ async def run_copilot(request: Request):
         raise HTTPException(status_code=400, detail="Missing 'query' parameter")
     return await orchestrator.execute(query=query)
 
-# Static files directory
+# Static files directory (landing page assets) + React portal build.
+# The React app in frontend/ is the only UI; the legacy single-file static
+# portal lives in archive/legacy-static-ui/ and is not served.
 _static_dir = os.path.join(os.path.dirname(__file__), "static")
+_frontend_dist = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist"
+)
 if os.path.isdir(_static_dir):
     app.mount("/static", StaticFiles(directory=_static_dir), name="static")
+_assets_dir = os.path.join(_frontend_dist, "assets")
+if os.path.isdir(_assets_dir):
+    app.mount("/assets", StaticFiles(directory=_assets_dir), name="frontend-assets")
+
+
+def _portal_response():
+    """Serve the built React portal, or the landing page if not built yet."""
+    index = os.path.join(_frontend_dist, "index.html")
+    if os.path.exists(index):
+        return FileResponse(index)
+    return FileResponse(os.path.join(_static_dir, "landing.html"))
 
 
 @app.get("/landing", include_in_schema=False)
@@ -176,7 +193,7 @@ async def landing_page():
     landing_path = os.path.join(_static_dir, "landing.html")
     if os.path.exists(landing_path):
         return FileResponse(landing_path)
-    return FileResponse(os.path.join(_static_dir, "index.html"))
+    return _portal_response()
 
 
 @app.get("/app", include_in_schema=False)
@@ -184,19 +201,19 @@ async def landing_page():
 @app.get("/portal", include_in_schema=False)
 @app.get("/console", include_in_schema=False)
 async def app_portal():
-    """Serve the customer support chat and operations portal."""
-    return FileResponse(os.path.join(_static_dir, "index.html"))
+    """Serve the React customer support chat and operations portal."""
+    return _portal_response()
 
 
 @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 async def frontend(request: Request):
     """Serve the clean landing page by default, or the chat/admin app if query ?app=1 is specified."""
     if request.query_params.get("app") in ("1", "true", "chat", "admin"):
-        return FileResponse(os.path.join(_static_dir, "index.html"))
+        return _portal_response()
     landing_path = os.path.join(_static_dir, "landing.html")
     if os.path.exists(landing_path):
         return FileResponse(landing_path)
-    return FileResponse(os.path.join(_static_dir, "index.html"))
+    return _portal_response()
 
 
 @app.get("/favicon.ico", include_in_schema=False)

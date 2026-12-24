@@ -393,20 +393,26 @@ async def generate_jarvis_speech(
             pitch=tts_req.pitch or "+0Hz",
         )
 
-        async def stream_audio():
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    yield chunk["data"]
+        # Buffer first so an upstream TTS outage returns a clean 503
+        # instead of a broken half-stream.
+        audio = bytearray()
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                audio.extend(chunk["data"])
+        if not audio:
+            raise HTTPException(status_code=503, detail="TTS provider returned no audio")
 
         return StreamingResponse(
-            stream_audio(),
+            iter([bytes(audio)]),
             media_type="audio/mpeg",
             headers={
                 "Content-Disposition": "inline; filename=jarvis_speech.mp3",
                 "Cache-Control": "no-cache",
             },
         )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error("jarvis_tts_failed", error=str(e), exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to generate JARVIS voice: {str(e)}")
+        raise HTTPException(status_code=503, detail="TTS provider unavailable; try again later")
 

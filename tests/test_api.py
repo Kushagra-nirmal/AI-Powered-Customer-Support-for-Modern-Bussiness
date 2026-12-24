@@ -66,6 +66,8 @@ async def test_tts_audio_streaming_endpoint():
                 "pitch": "+0Hz"
             }
         )
+    if tts_resp.status_code == 503:
+        pytest.skip("External TTS provider unreachable from this environment")
     assert tts_resp.status_code == 200
     assert "audio/mpeg" in tts_resp.headers.get("content-type", "")
     assert len(tts_resp.content) > 5000, "Audio stream should return valid MPEG bytes"

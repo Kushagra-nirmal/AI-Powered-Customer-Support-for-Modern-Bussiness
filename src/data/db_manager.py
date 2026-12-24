@@ -41,64 +41,57 @@ class DatabaseService:
     """
 
     def __init__(self):
-        """Initialize database service with connection pool."""
-        try:
-            # Configure environment-specific database connection pool settings
-            pool_size = settings.POSTGRES_POOL_SIZE
-            max_overflow = settings.POSTGRES_MAX_OVERFLOW
+        """Initialize database service.
 
-            # Create engine with appropriate pool configuration
-            connection_url = URL.create(
-                "postgresql",
-                username=settings.POSTGRES_USER,
-                password=settings.POSTGRES_PASSWORD,
-                host=settings.POSTGRES_HOST,
-                port=settings.POSTGRES_PORT,
-                database=settings.POSTGRES_DB,
-            )
-
+        Demo mode (or an unreachable Postgres outside production) falls back
+        to a local SQLite file so the app always starts for a demo.
+        """
+        self.engine = None
+        if not settings.DEMO_MODE:
+            try:
+                self.engine = self._postgres_engine()
+                SQLModel.metadata.create_all(self.engine)
+                if self.engine.dialect.name == "postgresql":
+                    with self.engine.begin() as connection:
+                        connection.execute(text("ALTER TABLE order_records ADD COLUMN IF NOT EXISTS user_id INTEGER"))
+                        connection.execute(text("CREATE INDEX IF NOT EXISTS ix_order_records_user_id ON order_records (user_id)"))
+            except Exception as e:
+                logger.error("postgres_unavailable", error=str(e), environment=settings.ENVIRONMENT.value)
+                self.engine = None
+                if settings.ENVIRONMENT == Environment.PRODUCTION:
+                    raise
+        if self.engine is None:
+            import os
+            sqlite_path = os.getenv("SQLITE_PATH", "demo.db")
             self.engine = create_engine(
-                connection_url,
-                pool_pre_ping=True,
-                poolclass=QueuePool,
-                pool_size=pool_size,
-                max_overflow=max_overflow,
-                pool_timeout=60,  # Connection timeout (seconds) for high concurrency
-                pool_recycle=1800,  # Recycle connections after 30 minutes
+                f"sqlite:///{sqlite_path}",
+                connect_args={"check_same_thread": False},
             )
+            SQLModel.metadata.create_all(self.engine)
+            logger.info("sqlite_demo_database", path=sqlite_path)
+        self._seed_initial_knowledge_base()
+        logger.info("database_initialized", environment=settings.ENVIRONMENT.value,
+                    dialect=self.engine.dialect.name)
 
-            # Create tables with startup recovery retry
-            import time
-            for attempt in range(10):
-                try:
-                    SQLModel.metadata.create_all(self.engine)
-                    break
-                except Exception as ex:
-                    if attempt < 9 and ("recovery" in str(ex).lower() or "connection" in str(ex).lower()):
-                        time.sleep(1)
-                    else:
-                        raise
-
-            # Add user ownership to existing order tables without disturbing existing records.
-            if self.engine.dialect.name == "postgresql":
-                with self.engine.begin() as connection:
-                    connection.execute(text("ALTER TABLE order_records ADD COLUMN IF NOT EXISTS user_id INTEGER"))
-                    connection.execute(text("CREATE INDEX IF NOT EXISTS ix_order_records_user_id ON order_records (user_id)"))
-
-            # Ensure initial knowledge base documents exist
-            self._seed_initial_knowledge_base()
-
-            logger.info(
-                "database_initialized",
-                environment=settings.ENVIRONMENT.value,
-                pool_size=pool_size,
-                max_overflow=max_overflow,
-            )
-        except SQLAlchemyError as e:
-            logger.error("database_initialization_error", error=str(e), environment=settings.ENVIRONMENT.value)
-            # In production, don't raise - allow app to start even with DB issues
-            if settings.ENVIRONMENT != Environment.PRODUCTION:
-                raise
+    def _postgres_engine(self):
+        """Build the production Postgres engine with a connection pool."""
+        connection_url = URL.create(
+            "postgresql",
+            username=settings.POSTGRES_USER,
+            password=settings.POSTGRES_PASSWORD,
+            host=settings.POSTGRES_HOST,
+            port=settings.POSTGRES_PORT,
+            database=settings.POSTGRES_DB,
+        )
+        return create_engine(
+            connection_url,
+            pool_pre_ping=True,
+            poolclass=QueuePool,
+            pool_size=settings.POSTGRES_POOL_SIZE,
+            max_overflow=settings.POSTGRES_MAX_OVERFLOW,
+            pool_timeout=10,
+            pool_recycle=1800,
+        )
 
     def _seed_initial_knowledge_base(self):
         """Seed default enterprise knowledge documents if table is empty."""

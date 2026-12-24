@@ -18,3 +18,5 @@ src/static/tunnel_url.txt
 *.sqlite*
 .pytest_cache/
 .DS_Store
+frontend/dist/
+demo.db

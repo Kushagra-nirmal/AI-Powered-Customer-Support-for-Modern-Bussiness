@@ -9,6 +9,7 @@ from typing import (
 
 import logging
 from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_core.messages import BaseMessage
 from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
@@ -136,7 +137,20 @@ class LLMRegistry:
     # Build only the configured provider's clients. Constructing OpenAI clients
     # eagerly breaks Gemini-only deployments when OPENAI_API_KEY is absent.
     LLMS: List[Dict[str, Any]] = (
-        _build_gemini_models()
+        [
+            {
+                "name": "demo-mock",
+                "llm": FakeListChatModel(
+                    responses=[
+                        "[Demo mode] I am a mock LLM reply - set DEMO_MODE=false and "
+                        "add an OPENAI_API_KEY or GEMINI_API_KEY for real AI answers. "
+                        "Your support request was received and routed to the demo queue."
+                    ]
+                ),
+            }
+        ]
+        if settings.DEMO_MODE
+        else _build_gemini_models()
         if settings.LLM_PROVIDER == "gemini"
         else [
         {
@@ -325,7 +339,10 @@ class LLMService:
             self._current_model_index = next_index
             self._llm = next_model_entry["llm"]
             if self._tools:
-                self._llm = self._llm.bind_tools(self._tools)
+                try:
+                    self._llm = self._llm.bind_tools(self._tools)
+                except NotImplementedError:
+                    pass
 
             logger.info("model_switched", new_model=next_model_entry["name"], new_index=next_index)
             return True
@@ -471,8 +488,12 @@ class LLMService:
             Self for method chaining
         """
         if self._llm:
-            self._llm = self._llm.bind_tools(tools)
-            logger.debug("tools_bound_to_llm", tool_count=len(tools))
+            try:
+                self._llm = self._llm.bind_tools(tools)
+                logger.debug("tools_bound_to_llm", tool_count=len(tools))
+            except NotImplementedError:
+                # Demo/mock models cannot bind tools; keep the plain model.
+                logger.debug("tools_not_bound_demo_model", tool_count=len(tools))
         return self
 
 
